@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Generator</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #ffffff;
+            transition: 0.3s;
+        }
+
+        body.light {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            color: #111;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+        }
+
+        .nav-btn {
+            background: #00c6ff;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .card {
+            width: 90%;
+            max-width: 420px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        body.light .card {
+            background: rgba(0,0,0,0.05);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .output-section {
+            width: 95%;
+            max-width: 900px;
+            margin: 20px auto;
+            display: none;
+        }
+
+        .output-box {
+            background: black;
+            color: #00ff00;
+            padding: 12px;
+            border-radius: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        body.light .output-box {
+            background: #f8fafc;
+            color: #111;
+        }
+
+        .copy-btn {
+            background: #00ffcc;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .footer {
+            text-align: center;
+            margin: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div>By Maheswar</div>
+    <button class="nav-btn" onclick="toggleTheme()">🌙 Dark</button>
+</div>
+
+<div class="hero">
+    <h1>Generate Smart Outputs Instantly</h1>
+</div>
+
+<div class="card">
+    <form id="form">
+        <input type="text" name="name" placeholder="Enter text">
+        <input type="number" name="limit" placeholder="Enter number" required>
+
+        <select name="mode">
+            <option value="both">Number + Text</option>
+            <option value="text">Only Text</option>
+            <option value="number">Only Number</option>
+        </select>
+
+        <button class="generate-btn">Generate</button>
+    </form>
+</div>
+
+<div class="output-section" id="outputSection">
+    <button class="copy-btn" onclick="copyOutput()">Copy</button>
+    <div class="output-box">
+        <pre id="outputText"></pre>
+    </div>
+</div>
+
+<div class="footer">Built with Flask 🚀</div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    let formData = new FormData(this);
+
+    let res = await fetch("/generate", {
+        method: "POST",
+        body: formData
+    });
+
+    let data = await res.json();
+
+    document.getElementById("outputSection").style.display = "block";
+    document.getElementById("outputText").innerText = data.output;
+});
+
+function copyOutput() {
+    let text = document.getElementById("outputText").innerText;
+    navigator.clipboard.writeText(text);
+    alert("Copied!");
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+
+    let btn = document.querySelector(".nav-btn");
+
+    if (document.body.classList.contains("light")) {
+        localStorage.setItem("theme", "light");
+        btn.innerText = "☀️ Light";
+    } else {
+        localStorage.setItem("theme", "dark");
+        btn.innerText = "🌙 Dark";
+    }
+}
+
+window.onload = () => {
+    let saved = localStorage.getItem("theme");
+    let btn = document.querySelector(".nav-btn");
+
+    if (saved === "light") {
+        document.body.classList.add("light");
+        btn.innerText = "☀️ Light";
+    }
+};
+</script>
+
+</body>
+</html>
